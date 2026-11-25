@@ -1,6 +1,28 @@
-# claude_code_status_bar
+# Claude Code Status Bar — Terminal status line toolkit
 
-> Part of [installation_scripts](https://github.com/mikaeltorni/installation_scripts) — the master installer that orchestrates a productivity-focused Ubuntu 24.04 desktop setup (workspaces, hotkeys, window tiling, programming tools, and more). Tested on Ubuntu 24.04.4 LTS.
+[![Last commit](https://img.shields.io/github/last-commit/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/commits/master)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/graphs/commit-activity)
+[![Issues](https://img.shields.io/github/issues/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/issues)
+
+Claude Code Status Bar is a terminal status line toolkit that lets developers configure and preview fields for Claude Code and Codex-based launchers on Ubuntu.
+
+Use it for status fields inside the coding terminal. For usage across sessions on the desktop, see the [GNOME panel rate-limit monitor](https://github.com/mikaeltorni/linux_taskbar_agentic_coding_cli_status_bar).
+
+[Installation guide](#installation) · [MT Stack project guide](https://github.com/mikaeltorni/mt_stack#related-linux-setup-projects) · [FAQ](#frequently-asked-questions) · [MIT License](LICENSE.md)
+
+## Inspect the installer components
+
+On Ubuntu, list the installer components and their defaults before choosing what to install.
+
+```bash
+git clone https://github.com/mikaeltorni/claude_code_status_bar.git
+cd claude_code_status_bar
+bash install.sh --list-components
+```
+
+The catalog gives the component ID, label, and default state for each selection.
+
+![Terminal output from the installer query, showing component IDs, labels and default states.](docs/component-catalog.png)
 
 A shared **agent TUI display** repository for the coding-agent CLIs used in this setup chain. Despite the repository name, it owns status-bar and rich-TUI configuration for **Codex**, **Qwen (local Codex)**, **OpenRouter Codex**, **NVIDIA Codex**, **Claude Code**, **Grok**, and **Cline** — not Claude Code alone.
 
@@ -197,7 +219,7 @@ printf '%s' '{"model":{"display_name":"Opus"},"context_window":{"total_input_tok
 
 This repository installs and runs **standalone**. It is consumed by `linux_programming_setup` in the master chain; that is a one-way relationship.
 
-See [installation_scripts/DEPENDENCIES.md](https://github.com/mikaeltorni/installation_scripts/blob/master/DEPENDENCIES.md).
+See the [public MT Stack project guide](https://github.com/mikaeltorni/mt_stack#related-linux-setup-projects) for standalone installation options.
 
 ## Development layout
 
@@ -230,6 +252,28 @@ Pipe a sample Claude payload:
 echo '{"model":{"display_name":"Opus"},"workspace":{"project_dir":"/work/claude_code_status_bar"}}' \
   | ./claude-status-bar
 ```
+
+## Frequently asked questions
+
+### Which agents have configurable status lines?
+
+The installer configures Claude Code and Codex-based launchers, including local Qwen, OpenRouter, and NVIDIA variants. The component catalog also has native-display entries for Grok and Cline.
+
+### Can I preview the fields before installing them?
+
+Open an agent's component configuration screen to preview its status line with sample data. Different Codex launchers can use different field selections.
+
+### Where is the Claude Code renderer installed?
+
+The Claude Code component installs a native renderer under the user's Claude configuration directory. Claude Code feeds it status data as JSON.
+
+### What does the Codex installer change?
+
+The Codex components update the status_line entry in the corresponding launcher's TOML configuration. The launcher mapping below identifies the affected files.
+
+### What should I check if the Claude Code status line is blank?
+
+Check the installed renderer and the paths in Claude Code settings. The troubleshooting section shows how to distinguish a missing renderer from a settings or input problem.
 
 ## License
 
