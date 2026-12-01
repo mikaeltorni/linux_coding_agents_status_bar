@@ -1,5 +1,7 @@
 # Claude Code Status Bar — Terminal status line toolkit
 
+This repository is part of [Mt_stack](https://github.com/mikaeltorni/mt_stack), a collection of independent Linux setup projects.
+
 [![Last commit](https://img.shields.io/github/last-commit/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/commits/master)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/graphs/commit-activity)
 [![Issues](https://img.shields.io/github/issues/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/issues)
