@@ -2,6 +2,8 @@
 
 This repository is part of [Mt_stack](https://github.com/mikaeltorni/mt_stack), a collection of independent Linux setup projects.
 
+Each selected display uses its matching coding-agent CLI. Mt_stack checks for the CLI and asks the [CLI setup installer](https://github.com/mikaeltorni/linux_codex_claude_code_setup) to install a missing one before applying the display. Qwen and OpenRouter use their corresponding provider launchers, and the NVIDIA display configures a Codex profile.
+
 [![Last commit](https://img.shields.io/github/last-commit/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/commits/master)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/graphs/commit-activity)
 [![Issues](https://img.shields.io/github/issues/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/issues)
