@@ -40,15 +40,15 @@ def _run_render(script_body: str) -> subprocess.CompletedProcess[str]:
 def test_submenu_preview_is_above_footer_help():
     body = textwrap.dedent(
         """
-        CM_REPOS+=(claude_code_status_bar)
-        CM_REPO_LABEL[claude_code_status_bar]="Agent TUI status bars"
-        CM_REPO_ENABLED[claude_code_status_bar]=1
-        CM_COMP_IDS[claude_code_status_bar]="codex_tui qwen_tui"
-        CM_COMP_LABEL[claude_code_status_bar|codex_tui]="Codex"
-        CM_COMP_LABEL[claude_code_status_bar|qwen_tui]="Qwen"
-        CM_COMP_ON[claude_code_status_bar|codex_tui]=1
-        CM_COMP_ON[claude_code_status_bar|qwen_tui]=1
-        out="$(cm_render_submenu claude_code_status_bar 0 "Configure" "footer help")"
+        CM_REPOS+=(linux_coding_agents_status_bar)
+        CM_REPO_LABEL[linux_coding_agents_status_bar]="Agent TUI status bars"
+        CM_REPO_ENABLED[linux_coding_agents_status_bar]=1
+        CM_COMP_IDS[linux_coding_agents_status_bar]="codex_tui qwen_tui"
+        CM_COMP_LABEL[linux_coding_agents_status_bar|codex_tui]="Codex"
+        CM_COMP_LABEL[linux_coding_agents_status_bar|qwen_tui]="Qwen"
+        CM_COMP_ON[linux_coding_agents_status_bar|codex_tui]=1
+        CM_COMP_ON[linux_coding_agents_status_bar|qwen_tui]=1
+        out="$(cm_render_submenu linux_coding_agents_status_bar 0 "Configure" "footer help")"
         printf '%s' "$out"
         """
     )

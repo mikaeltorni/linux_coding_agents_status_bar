@@ -19,7 +19,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ ! -f "$SCRIPT_DIR/scripts/install_standalone.sh" ]]; then
-  echo "Error: scripts/install_standalone.sh not found in claude_code_status_bar" >&2
+  echo "Error: scripts/install_standalone.sh not found in linux_coding_agents_status_bar" >&2
   exit 1
 fi
 
