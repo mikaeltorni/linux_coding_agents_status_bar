@@ -1,14 +1,14 @@
-# Claude Code Status Bar — Terminal status line toolkit
+# Linux Coding Agents Status Bar — Terminal status line toolkit
 
 This repository is part of [Mt_stack](https://github.com/mikaeltorni/mt_stack), a collection of independent Linux setup projects.
 
 Each selected display uses its matching coding-agent CLI. Mt_stack checks for the CLI and asks the [CLI setup installer](https://github.com/mikaeltorni/linux_codex_claude_code_setup) to install a missing one before applying the display. Qwen and OpenRouter use their corresponding provider launchers, and the NVIDIA display configures a Codex profile.
 
-[![Last commit](https://img.shields.io/github/last-commit/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/commits/master)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/graphs/commit-activity)
-[![Issues](https://img.shields.io/github/issues/mikaeltorni/claude_code_status_bar)](https://github.com/mikaeltorni/claude_code_status_bar/issues)
+[![Last commit](https://img.shields.io/github/last-commit/mikaeltorni/linux_coding_agents_status_bar)](https://github.com/mikaeltorni/linux_coding_agents_status_bar/commits/master)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/mikaeltorni/linux_coding_agents_status_bar)](https://github.com/mikaeltorni/linux_coding_agents_status_bar/graphs/commit-activity)
+[![Issues](https://img.shields.io/github/issues/mikaeltorni/linux_coding_agents_status_bar)](https://github.com/mikaeltorni/linux_coding_agents_status_bar/issues)
 
-Claude Code Status Bar is a terminal status line toolkit that lets developers configure and preview fields for Claude Code and Codex-based launchers on Ubuntu.
+Linux Coding Agents Status Bar is a terminal status line toolkit that lets developers configure and preview fields for Claude Code and Codex-based launchers on Ubuntu.
 
 Use it for status fields inside the coding terminal. For usage across sessions on the desktop, see the [GNOME panel rate-limit monitor](https://github.com/mikaeltorni/linux_taskbar_agentic_coding_cli_status_bar).
 
@@ -19,7 +19,7 @@ Use it for status fields inside the coding terminal. For usage across sessions o
 On Ubuntu, list the installer components and their defaults before choosing what to install.
 
 ```bash
-git clone https://github.com/mikaeltorni/claude_code_status_bar.git
+git clone https://github.com/mikaeltorni/linux_coding_agents_status_bar.git
 cd claude_code_status_bar
 bash install.sh --list-components
 ```
@@ -58,15 +58,15 @@ Field selections are staged in `~/.config/claude_code_status_bar/field-selection
 
 ### Setup-chain ordering and ACC coordination
 
-The master installer runs **`claude_code_status_bar` before `agent_command_center`**. ACC’s Local Codex (`qa`) refresh regenerates `~/.codex-qwen/config.toml`; it now reads `[tui] status_line` from `field-selections.json` when that file exists (via `agent_field_selection.py toml-array qwen`). ACC **postflight** also re-runs `claude_code_status_bar/install.sh --select codex_tui,qwen_tui` so `ca` (`~/.codex-api`) and `qa` homes stay aligned after ACC creates or refreshes them.
+The master installer runs **`linux_coding_agents_status_bar` before `linux_agent_command_center`**. ACC’s Local Codex (`qa`) refresh regenerates `~/.codex-qwen/config.toml`; it now reads `[tui] status_line` from `field-selections.json` when that file exists (via `agent_field_selection.py toml-array qwen`). ACC **postflight** also re-runs `linux_coding_agents_status_bar/install.sh --select codex_tui,qwen_tui` so `ca` (`~/.codex-api`) and `qa` homes stay aligned after ACC creates or refreshes them.
 
 If you change field selections after an ACC install, re-apply with:
 
 ```bash
-bash ~/projects/claude_code_status_bar/install.sh --select codex_tui,qwen_tui
+bash ~/projects/linux_coding_agents_status_bar/install.sh --select codex_tui,qwen_tui
 ```
 
-—or re-run `agent_command_center/install.sh` (postflight performs the same re-apply).
+—or re-run `linux_agent_command_center/install.sh` (postflight performs the same re-apply).
 
 `ca` and the default `~/.codex` home intentionally share the **same** Codex `status_line` selection; `~/.codex-api` receives only the `[tui]` upsert (other keys are owned by ACC/plugin setup).
 
@@ -122,7 +122,7 @@ Opus · low | claude_code_status_bar | 63.2k/200.0k (31%) | 5h:90% (~2h13m) | wk
 | Segment | Component id | Source field | Example |
 | ------- | ------------ | ------------ | ------- |
 | Model + effort | `model` | `model.display_name`, `effort.level` | `Opus · low` |
-| Repository name | `project` | `workspace.project_dir` / `cwd` | `claude_code_status_bar` |
+| Repository name | `project` | `workspace.project_dir` / `cwd` | `linux_coding_agents_status_bar` |
 | Context window | `context` | `context_window.*` | `63.2k/200.0k (31%)` |
 | 5-hour rate limit | `five_hour` | `rate_limits.five_hour` | `5h:90% (~2h13m)` |
 | Weekly rate limit | `weekly` | `rate_limits.seven_day` | `wk:60% (Sat 22:22)` |
