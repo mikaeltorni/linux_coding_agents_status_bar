@@ -8,7 +8,7 @@ Each selected display uses its matching coding-agent CLI. Mt_stack checks for th
 [![Commit activity](https://img.shields.io/github/commit-activity/m/mikaeltorni/linux_coding_agents_status_bar)](https://github.com/mikaeltorni/linux_coding_agents_status_bar/graphs/commit-activity)
 [![Issues](https://img.shields.io/github/issues/mikaeltorni/linux_coding_agents_status_bar)](https://github.com/mikaeltorni/linux_coding_agents_status_bar/issues)
 
-Linux Coding Agents Status Bar is a terminal status line toolkit that lets developers configure and preview fields for Claude Code and Codex-based launchers on Ubuntu.
+Linux Coding Agents Status Bar configures terminal status lines for Claude Code and Codex launchers on Ubuntu and previews the native terminal displays of Grok and Cline.
 
 Use it for status fields inside the coding terminal. For usage across sessions on the desktop, see the [GNOME panel rate-limit monitor](https://github.com/mikaeltorni/linux_taskbar_agentic_coding_cli_status_bar).
 
