@@ -20,7 +20,7 @@ On Ubuntu, list the installer components and their defaults before choosing what
 
 ```bash
 git clone https://github.com/mikaeltorni/linux_coding_agents_status_bar.git
-cd claude_code_status_bar
+cd linux_coding_agents_status_bar
 bash install.sh --list-components
 ```
 
@@ -116,7 +116,7 @@ worktree shown via `current-dir`; no inline project-root basename or branch.
 Claude Code invokes a status-line command with a JSON payload on stdin and renders the first stdout line in the bottom bar. This repository provides that command plus segment selection.
 
 ```
-Opus · low | claude_code_status_bar | 63.2k/200.0k (31%) | 5h:90% (~2h13m) | wk:60% (Sat 22:22) | +120/-8 | $1.42
+Opus · low | linux_coding_agents_status_bar | 63.2k/200.0k (31%) | 5h:90% (~2h13m) | wk:60% (Sat 22:22) | +120/-8 | $1.42
 ```
 
 | Segment | Component id | Source field | Example |
@@ -253,7 +253,7 @@ python3 -m pytest -q
 Pipe a sample Claude payload:
 
 ```bash
-echo '{"model":{"display_name":"Opus"},"workspace":{"project_dir":"/work/claude_code_status_bar"}}' \
+echo '{"model":{"display_name":"Opus"},"workspace":{"project_dir":"/work/linux_coding_agents_status_bar"}}' \
   | ./claude-status-bar
 ```
 
