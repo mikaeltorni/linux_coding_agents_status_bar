@@ -139,6 +139,40 @@ Grok and Cline ship rich native terminal displays. This installer **verifies** t
 
 **Cline reference fields:** model, workspace, context-window, session-cost, diff-stats.
 
+## `status-bar-tools` command reference
+
+The installed `status-bar-tools` binary (Rust) drives field selections,
+previews, TUI config writes, and Claude settings wiring. Unknown commands
+exit 2 with a usage line on stderr.
+
+| Command | Effect |
+| --- | --- |
+| `status-bar-tools field path [HOME]` | Print the field-selection file path (`~/.config/claude_code_status_bar/field-selections.json`). |
+| `status-bar-tools field init [HOME]` | Create the default selection file. |
+| `status-bar-tools field migrate [PATH]` | Migrate an older selection file in place. |
+| `status-bar-tools field configure AGENT [HOME]` | Open the nested checklist for one agent. |
+| `status-bar-tools field get AGENT [PATH]` | Print one agent's current selection. |
+| `status-bar-tools field toml-array AGENT [HOME]` | Print the selection as a TOML array (used by ACC's `agent_field_selection.py`). |
+| `status-bar-tools preview component ID [HOME]` | Render a simulated status line for one component. |
+| `status-bar-tools preview aggregate [HOME]` | Render all selected agents' lines. |
+| `status-bar-tools tui write CONFIG [TOKENS…]` | Write a `[tui] status_line` token list into a Codex-style `config.toml`; omits tokens → Codex defaults. |
+| `status-bar-tools tui read CONFIG` / `tui remove CONFIG` | Read or clear the `status_line` key. |
+| `status-bar-tools segment CONFIG JSON_IDS` | Write Claude segment ids into the status-bar config. |
+| `status-bar-tools config init PATH` | Create a default status-bar config file. |
+| `status-bar-tools settings SETTINGS SCRIPT` | Wire `statusLine` in a Claude `settings.json` to the renderer script. |
+| `status-bar-tools settings --remove SETTINGS` | Remove the `statusLine` wiring. |
+| `status-bar-tools settings --ensure-trust CLAUDE_JSON PROJECT` | Mark a project as trusted in `~/.claude.json` (the bar stays blank without trust). |
+| `status-bar-tools settings --ensure-known-trust CLAUDE_JSON` | Ensure the trust-dialog-accepted marker. |
+
+For Claude Code the renderer is installed as `~/.claude/claude-status-bar`
+(mode 0755, Rust binary with its Python modules beside it) and
+`~/.claude/settings.json` gets a `statusLine` entry pointing at it; the
+selected segments live in `~/.claude/claude-status-bar.conf`. Codex-style
+agents get `[tui] status_line = [...]` in their `config.toml`
+(`~/.codex/config.toml`, `~/.codex-qwen/config.toml`,
+`~/.codex-openrouter/config.toml`, `~/.codex-nvidia/config.toml`; `ca` uses
+`~/.codex-api/config.toml`).
+
 ## Installation
 
 ```bash
