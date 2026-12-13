@@ -111,6 +111,19 @@ version, and pull-request fields remain selectable but are off by default.
 **Default Qwen selection:** the same rich default as Codex, with the active
 worktree shown via `current-dir`; no inline project-root basename or branch.
 
+Per-agent defaults and targets:
+
+| Agent | Component | `config.toml` written | Default tokens |
+| --- | --- | --- | --- |
+| Codex (`ca`) | `codex_tui` | `~/.codex/config.toml` + `~/.codex-api/config.toml` | the 7-token default above |
+| Qwen local (`qa`) | `qwen_tui` | `~/.codex-qwen/config.toml` | same as Codex |
+| OpenRouter (`oa`) | `openrouter_tui` | `~/.codex-openrouter/config.toml` | same as Codex |
+| NVIDIA (`na`/`nvi`) | `nvidia_tui` | `~/.codex-nvidia/config.toml` | same as Codex |
+| Claude Code (`cca`) | `claude_tui` | `~/.claude/claude-status-bar.conf` + `statusLine` | 6 of 8 segments |
+| Grok / Cline | `grok_tui` / `cline_tui` | none (native TUI; verify-only) | n/a |
+
+Selections persist in `~/.config/claude_code_status_bar/field-selections.json`.
+
 ## Claude Code segments
 
 Claude Code invokes a status-line command with a JSON payload on stdin and renders the first stdout line in the bottom bar. This repository provides that command plus segment selection.
@@ -127,9 +140,29 @@ Opus · low | linux_coding_agents_status_bar | 63.2k/200.0k (31%) | 5h:90% (~2h1
 | 5-hour rate limit | `five_hour` | `rate_limits.five_hour` | `5h:90% (~2h13m)` |
 | Weekly rate limit | `weekly` | `rate_limits.seven_day` | `wk:60% (Sat 22:22)` |
 | Diff line count | `diff` | `cost.total_lines_added/removed` | `+120/-8` |
+| Token counts | `tokens` | `total_input_tokens` / `total_output_tokens` | `63.2k in` |
 | Total session cost | `cost` | `cost.total_cost_usd` | `$1.42` |
 
-All seven segments are default-on.
+Eight segments exist (`model`, `project`, `context`, `five_hour`, `weekly`,
+`diff`, `tokens`, `cost`). Without a `~/.claude/claude-status-bar.conf` all
+eight render; the installer's default selection
+(`status-bar-tools tui write` without tokens) enables six — `model`, `project`,
+`context`, `diff`, `tokens`, `cost` — leaving `five_hour` and `weekly` off.
+
+The wiring written into `~/.claude/settings.json` is:
+
+```json
+"statusLine": { "type": "command", "command": "~/.claude/claude-status-bar", "refreshInterval": 5 }
+```
+
+Claude Code runs that command with a JSON payload on **stdin** (fields:
+`model.display_name`, `effort.level`, `workspace.project_dir`, `cwd`,
+`context_window.*`, `rate_limits.five_hour` / `rate_limits.seven_day`,
+`cost.total_cost_usd`, `cost.total_lines_added` / `total_lines_removed`,
+`total_input_tokens`, `total_output_tokens`) and renders the renderer's first
+stdout line. Workspace trust (`~/.claude.json`) must be accepted or Claude
+skips `statusLine` entirely — `status-bar-tools settings --ensure-trust` /
+`--ensure-known-trust` handle that marker.
 
 ## Grok and Cline (native display)
 
