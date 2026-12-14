@@ -286,6 +286,11 @@ printf '%s' '{"model":{"display_name":"Opus"},"context_window":{"total_input_tok
   | ~/.claude/claude-status-bar
 ```
 
+## Requirements
+
+- **Tested on:** Ubuntu 24.04.5 LTS (x86_64). with tmux and Kitty.
+- tmux (the status lines render inside tmux panes and windows), a bash installer, Python 3 for the field configurator/TUI and the pytest suite, and a Rust toolchain (cargo) for the native helper binaries
+
 ## Repository dependencies
 
 This repository installs and runs **standalone**. It is consumed by `linux_programming_setup` in the master chain; that is a one-way relationship.
