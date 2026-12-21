@@ -13,7 +13,7 @@ def _fresh_module(monkeypatch, *, debug: str | None):
 
     Args:
         monkeypatch: Pytest fixture used to set or clear the debug env var.
-        debug: Value to assign to ``CLAUDE_STATUS_BAR_DEBUG``; ``None`` clears
+        debug: Value to assign to ``CAS_DEBUG``; ``None`` clears
             it so the default (enabled) behavior is exercised.
 
     Returns:
@@ -21,9 +21,9 @@ def _fresh_module(monkeypatch, *, debug: str | None):
         one-time handler configuration runs against the patched environment.
     """
     if debug is None:
-        monkeypatch.delenv("CLAUDE_STATUS_BAR_DEBUG", raising=False)
+        monkeypatch.delenv("CAS_DEBUG", raising=False)
     else:
-        monkeypatch.setenv("CLAUDE_STATUS_BAR_DEBUG", debug)
+        monkeypatch.setenv("CAS_DEBUG", debug)
     return importlib.reload(status_bar_logging)
 
 
@@ -53,7 +53,7 @@ def test_disabled_logging_is_silent(monkeypatch, capsys):
 
 def test_default_logging_never_reaches_stdout_or_stderr(monkeypatch, capsys, tmp_path):
     # Even with logging on by default, records go to the file, never the streams.
-    monkeypatch.delenv("CLAUDE_STATUS_BAR_DEBUG", raising=False)
+    monkeypatch.delenv("CAS_DEBUG", raising=False)
     mod = importlib.reload(status_bar_logging)
     monkeypatch.setattr(mod, "_log_dir", lambda: str(tmp_path / ".log"))
     mod._reset_for_tests()
@@ -67,7 +67,7 @@ def test_default_logging_never_reaches_stdout_or_stderr(monkeypatch, capsys, tmp
 
 
 def test_enabled_logging_writes_to_repo_log_dir(monkeypatch, tmp_path):
-    monkeypatch.setenv("CLAUDE_STATUS_BAR_DEBUG", "1")
+    monkeypatch.setenv("CAS_DEBUG", "1")
     mod = importlib.reload(status_bar_logging)
     monkeypatch.setattr(mod, "_log_dir", lambda: str(tmp_path / ".log"))
     mod._reset_for_tests()  # force reconfiguration against the patched directory
@@ -79,7 +79,7 @@ def test_enabled_logging_writes_to_repo_log_dir(monkeypatch, tmp_path):
 
 
 def test_reconfiguration_does_not_duplicate_handlers(monkeypatch, tmp_path):
-    monkeypatch.setenv("CLAUDE_STATUS_BAR_DEBUG", "1")
+    monkeypatch.setenv("CAS_DEBUG", "1")
     mod = importlib.reload(status_bar_logging)
     monkeypatch.setattr(mod, "_log_dir", lambda: str(tmp_path / ".log"))
 
@@ -97,7 +97,7 @@ def test_reconfiguration_does_not_duplicate_handlers(monkeypatch, tmp_path):
 
 
 def test_log_call_records_arguments_and_return_value(monkeypatch, tmp_path):
-    monkeypatch.setenv("CLAUDE_STATUS_BAR_DEBUG", "1")
+    monkeypatch.setenv("CAS_DEBUG", "1")
     mod = importlib.reload(status_bar_logging)
     monkeypatch.setattr(mod, "_log_dir", lambda: str(tmp_path / ".log"))
     mod._reset_for_tests()

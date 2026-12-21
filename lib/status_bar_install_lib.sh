@@ -378,6 +378,6 @@ status_bar_uninstall_cline() {
 status_bar_wrap_component_menu_preview() {
   # shellcheck source=lib/status_bar_menu_hooks.sh
   source "$REPO_DIR/lib/status_bar_menu_hooks.sh"
-  STATUS_BAR_REPO_DIR="$REPO_DIR"
+  CAS_REPO_DIR="$REPO_DIR"
   status_bar_register_menu_preview_hooks
 }
