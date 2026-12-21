@@ -7,12 +7,12 @@
 # agent_field_configurator.py). Safe to call from the standalone installer or
 # the master aggregate menu.
 
-STATUS_BAR_MENU_HOOKS_REGISTERED="${STATUS_BAR_MENU_HOOKS_REGISTERED:-0}"
+CAS_MENU_HOOKS_REGISTERED="${CAS_MENU_HOOKS_REGISTERED:-0}"
 
 # Resolve the status-bar repository root for preview helpers.
 status_bar_repo_dir() {
-  if [[ -n "${STATUS_BAR_REPO_DIR:-}" && -f "${STATUS_BAR_REPO_DIR}/status_bar_preview.py" ]]; then
-    printf '%s' "$STATUS_BAR_REPO_DIR"
+  if [[ -n "${CAS_REPO_DIR:-}" && -f "${CAS_REPO_DIR}/status_bar_preview.py" ]]; then
+    printf '%s' "$CAS_REPO_DIR"
     return 0
   fi
   if [[ -n "${REPO_DIR:-}" && -f "${REPO_DIR}/status_bar_preview.py" ]]; then
@@ -98,9 +98,9 @@ status_bar_render_aggregate_with_preview() {
 
 # status_bar_register_menu_preview_hooks - monkey-patch shared menu renderers once.
 status_bar_register_menu_preview_hooks() {
-  [[ "$STATUS_BAR_MENU_HOOKS_REGISTERED" == "1" ]] && return 0
+  [[ "$CAS_MENU_HOOKS_REGISTERED" == "1" ]] && return 0
   status_bar_repo_dir >/dev/null || return 0
-  STATUS_BAR_MENU_HOOKS_REGISTERED=1
+  CAS_MENU_HOOKS_REGISTERED=1
 
   if declare -F cm_render_submenu >/dev/null 2>&1 \
       && [[ -z "${_SB_CM_RENDER_SUBMENU_ORIG:-}" ]]; then

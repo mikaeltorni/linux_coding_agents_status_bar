@@ -37,11 +37,11 @@ impl Selection {
 
 /// Resolve the segment selection from the environment, then the config file.
 ///
-/// Parameters: none. Reads `CLAUDE_STATUS_BAR_SEGMENTS` and `CLAUDE_STATUS_BAR_CONFIG`.
+/// Parameters: none. Reads `CAS_SEGMENTS` and `CAS_CONFIG`.
 ///
 /// Returns: every segment, or the explicit subset.
 pub fn resolve_selection() -> Selection {
-    if let Ok(explicit) = std::env::var("CLAUDE_STATUS_BAR_SEGMENTS") {
+    if let Ok(explicit) = std::env::var("CAS_SEGMENTS") {
         let ids = explicit
             .split(',')
             .map(str::trim)
@@ -50,7 +50,7 @@ pub fn resolve_selection() -> Selection {
             .collect();
         return Selection::Only(ids);
     }
-    let config = std::env::var_os("CLAUDE_STATUS_BAR_CONFIG")
+    let config = std::env::var_os("CAS_CONFIG")
         .map(PathBuf::from)
         .or_else(|| {
             std::env::current_exe()

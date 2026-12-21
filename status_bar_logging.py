@@ -3,7 +3,7 @@
 The status bar must print exactly one line to stdout, so every diagnostic is
 routed to a file and never touches stdout or stderr. Logging is **on by
 default**: records are written to ``<module-dir>/.log/status-bar.log`` with
-timestamps on every run. Setting ``CLAUDE_STATUS_BAR_DEBUG`` to a falsy value
+timestamps on every run. Setting ``CAS_DEBUG`` to a falsy value
 (``0``, ``false``, ``no``, or the empty string) opts out, replacing the file
 handler with a silent null handler for the rare case where on-disk diagnostics
 are unwanted.
@@ -47,13 +47,13 @@ def debug_enabled() -> bool:
     """Report whether file logging is currently enabled.
 
     Logging is on by default; it is disabled only when
-    ``CLAUDE_STATUS_BAR_DEBUG`` is explicitly set to a falsy value.
+    ``CAS_DEBUG`` is explicitly set to a falsy value.
 
     Returns:
-        bool: ``True`` unless ``CLAUDE_STATUS_BAR_DEBUG`` is set to ``0``,
+        bool: ``True`` unless ``CAS_DEBUG`` is set to ``0``,
         ``false``, ``no``, or the empty string.
     """
-    return os.environ.get("CLAUDE_STATUS_BAR_DEBUG", "1").lower() not in _DISABLED_VALUES
+    return os.environ.get("CAS_DEBUG", "1").lower() not in _DISABLED_VALUES
 
 
 def _log_dir() -> str:
@@ -70,7 +70,7 @@ def _log_dir() -> str:
 def _configure() -> None:
     """Configure the shared ``status_bar`` logger exactly once.
 
-    When logging is disabled (opt-out via ``CLAUDE_STATUS_BAR_DEBUG``), a
+    When logging is disabled (opt-out via ``CAS_DEBUG``), a
     :class:`logging.NullHandler` is attached and the level is raised above all
     records so logging calls become cheap no-ops. When enabled (the default), a
     single :class:`logging.FileHandler` writing to

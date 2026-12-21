@@ -15,7 +15,7 @@ fn main() {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs() as i64)
         .unwrap_or(0);
-    let state_dir = env::var_os("CLAUDE_STATUS_BAR_STATE_DIR")
+    let state_dir = env::var_os("CAS_STATE_DIR")
         .map(PathBuf::from)
         .or_else(|| env::current_exe().ok().and_then(|path| path.parent().map(|dir| dir.join(".state"))));
     let line = build_status_line(&data, &selection, now, state_dir.as_deref());

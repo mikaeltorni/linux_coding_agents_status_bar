@@ -20,7 +20,7 @@ def _run_render(script_body: str) -> subprocess.CompletedProcess[str]:
     script = textwrap.dedent(
         f"""
         source "{MENU}"
-        STATUS_BAR_REPO_DIR="{REPO_ROOT}"
+        CAS_REPO_DIR="{REPO_ROOT}"
         source "{HOOKS}"
         status_bar_register_menu_preview_hooks
         {script_body}

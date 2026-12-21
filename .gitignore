@@ -1,4 +1,4 @@
-# Runtime log artifacts — see CLAUDE_STATUS_BAR_DEBUG in claude-status-bar.
+# Runtime log artifacts — see CAS_DEBUG in claude-status-bar.
 .log/
 
 # Installed segment-selection config — written by install.sh into ~/.claude.

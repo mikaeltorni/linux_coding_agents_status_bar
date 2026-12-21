@@ -206,6 +206,29 @@ agents get `[tui] status_line = [...]` in their `config.toml`
 `~/.codex-openrouter/config.toml`, `~/.codex-nvidia/config.toml`; `ca` uses
 `~/.codex-api/config.toml`).
 
+## Environment variables
+
+All environment variables owned by this repository use the `CAS_` prefix
+(**C**oding **A**gents **S**tatus bar). `scripts/install_standalone.sh` prints
+a notice on mutating runs when any of them is already set in the current
+environment, a shell rc file, `/etc/environment`, or the systemd user
+environment.
+
+| Variable | Meaning | Default | Read / written |
+| --- | --- | --- | --- |
+| `CAS_DEBUG` | `0`/`false`/`no` disables the Python status-bar debug logging | `1` (enabled) | read by `status_bar_logging.py` (was `CLAUDE_STATUS_BAR_DEBUG`) |
+| `CAS_SEGMENTS` | Explicit status-line segment list for the renderer | config file | read by `src/render.rs` (was `CLAUDE_STATUS_BAR_SEGMENTS`) |
+| `CAS_CONFIG` | Explicit config file path for the renderer | default config path | read by `src/render.rs` (was `CLAUDE_STATUS_BAR_CONFIG`) |
+| `CAS_STATE_DIR` | State directory override for `status-bar-tools` | `~/.local/state/…` | read by `src/main.rs` (was `CLAUDE_STATUS_BAR_STATE_DIR`) |
+| `CAS_REPO_DIR` | Repository checkout used by the menu preview hooks | auto-detected under `~/projects` | read by `lib/status_bar_menu_hooks.sh`, set by `lib/status_bar_install_lib.sh` (was `STATUS_BAR_REPO_DIR`) |
+| `CAS_MENU_HOOKS_REGISTERED` | Source guard so the menu hooks register once | unset | read by `lib/status_bar_menu_hooks.sh` (was `STATUS_BAR_MENU_HOOKS_REGISTERED`) |
+
+Not owned by this repository (kept as-is): `TARGET_HOME` / `TARGET_USER` /
+`REPO_DIR` (installer-framework variables), `PROJECTS_DIR` (stack-level
+projects root), `CLAUDE_CODE_STATUS_BAR_DIR` (cross-repo variable read by
+linux_agent_command_center), and generic system variables (`PATH`, `HOME`,
+`XDG_*`, …).
+
 ## Installation
 
 ```bash
