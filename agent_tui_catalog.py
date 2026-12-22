@@ -7,6 +7,7 @@ field tokens, default selections, parsing, and idempotent upserts.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 # Canonical token order for menus and stable TOML output.
@@ -121,27 +122,45 @@ def read_status_line_tokens(path: Path) -> list[str] | None:
     return None
 
 
+def _locate_status_line(lines: list[str]) -> tuple[int | None, int, int | None]:
+    """Find the ``[tui]`` table and its ``status_line`` assignment.
+
+    Parameters: lines - TOML file lines.
+    Returns: the ``[tui]`` header index or ``None``, the index just past the
+        table, and the assignment index or ``None``.
+    """
+    print(f"lines={len(lines)}", file=sys.stderr)
+    start = next((i for i, line in enumerate(lines) if line.strip() == "[tui]"), None)
+    if start is None:
+        result = (None, len(lines), None)
+        print(result, file=sys.stderr)
+        return result
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("[")),
+        len(lines),
+    )
+    item = next(
+        (
+            i
+            for i in range(start + 1, end)
+            if lines[i].split("#", 1)[0].partition("=")[0].strip() == "status_line"
+        ),
+        None,
+    )
+    result = (start, end, item)
+    print(result, file=sys.stderr)
+    return result
+
+
 def write_status_line_tokens(path: Path, tokens: list[str]) -> None:
     """Upsert ``[tui] status_line`` without replacing unrelated TOML keys."""
     ordered = normalize_tokens(tokens)
     status = f"status_line = {format_status_line_array(ordered)}\n"
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True) if path.exists() else []
-    start = next((i for i, line in enumerate(lines) if line.strip() == "[tui]"), None)
+    start, _end, item = _locate_status_line(lines)
     if start is None:
         text = "".join(lines).rstrip() + ("\n\n" if lines else "") + "[tui]\n" + status
     else:
-        end = next(
-            (i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("[")),
-            len(lines),
-        )
-        item = next(
-            (
-                i
-                for i in range(start + 1, end)
-                if lines[i].split("#", 1)[0].partition("=")[0].strip() == "status_line"
-            ),
-            None,
-        )
         if item is None:
             lines.insert(start + 1, status)
         else:
@@ -173,22 +192,8 @@ def remove_status_line(path: Path) -> bool:
     if not path.exists():
         return False
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-    start = next((i for i, line in enumerate(lines) if line.strip() == "[tui]"), None)
-    if start is None:
-        return False
-    end = next(
-        (i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("[")),
-        len(lines),
-    )
-    item = next(
-        (
-            i
-            for i in range(start + 1, end)
-            if lines[i].split("#", 1)[0].partition("=")[0].strip() == "status_line"
-        ),
-        None,
-    )
-    if item is None:
+    start, end, item = _locate_status_line(lines)
+    if start is None or item is None:
         return False
     del lines[item]
     # Drop a now-empty [tui] table (blank lines only) so nothing dangles.
