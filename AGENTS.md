@@ -26,7 +26,7 @@ Keep these in sync when adding fields:
 2. Preview fixtures in `status_bar_preview.py`
 3. Manifest row in `installer/components.sh`
 4. Install/detect function in `lib/status_bar_install_lib.sh`
-5. README field tables
+5. Field tables in `docs/status-line-fields.md`
 
 ## Component-based installer
 
