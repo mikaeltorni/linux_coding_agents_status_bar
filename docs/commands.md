@@ -40,26 +40,25 @@ agents get `[tui] status_line = [...]` in their `config.toml`
 
 ## Environment variables
 
-All environment variables owned by this repository use the `CAS_` prefix
-(**C**oding **A**gents **S**tatus bar). `scripts/install_standalone.sh` prints
-a notice on mutating runs when any of them is already set in the current
-environment, a shell rc file, `/etc/environment`, or the systemd user
-environment.
+All of these are optional. The installer prints a notice, including the value,
+when a `CAS_` variable is already set in your shell, a shell startup file,
+`/etc/environment` or your systemd user session.
 
-| Variable | Meaning | Default | Read / written |
-| --- | --- | --- | --- |
-| `CAS_DEBUG` | `0`/`false`/`no` disables the Python status-bar debug logging | `1` (enabled) | read by `status_bar_logging.py` (was `CLAUDE_STATUS_BAR_DEBUG`) |
-| `CAS_SEGMENTS` | Explicit status-line segment list for the renderer | config file | read by `src/render.rs` (was `CLAUDE_STATUS_BAR_SEGMENTS`) |
-| `CAS_CONFIG` | Explicit config file path for the renderer | default config path | read by `src/render.rs` (was `CLAUDE_STATUS_BAR_CONFIG`) |
-| `CAS_STATE_DIR` | Directory for Claude session token counts | `.state/` beside the installed `claude-status-bar` binary | read by `src/main.rs` (was `CLAUDE_STATUS_BAR_STATE_DIR`) |
-| `CAS_REPO_DIR` | Repository checkout used by the menu preview hooks | auto-detected under `~/projects` | read by `lib/status_bar_menu_hooks.sh`, set by `lib/status_bar_install_lib.sh` (was `STATUS_BAR_REPO_DIR`) |
-| `CAS_MENU_HOOKS_REGISTERED` | Source guard so the menu hooks register once | unset | read by `lib/status_bar_menu_hooks.sh` (was `STATUS_BAR_MENU_HOOKS_REGISTERED`) |
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CAS_SEGMENTS` | the config file | Comma-separated Claude segments to show. Names that are not [segment names](status-line-fields.md#claude-code-segments) are ignored |
+| `CAS_CONFIG` | `claude-status-bar.conf` beside the installed program, normally in `~/.claude/` | Claude segment list: one name per line, `#` starts a comment |
+| `CAS_STATE_DIR` | `.state/` beside the installed program | Where Claude session token counts are kept |
+| `CAS_DEBUG` | `1` | Set to `0`, `false` or `no` to turn off the log that the Python tools write to `.log/status-bar.log` beside themselves |
+| `TARGET_USER` | `$SUDO_USER`, then `$USER` | User whose agent settings the installer changes |
+| `TARGET_HOME` | that user's home directory | Alternative home directory for the installation |
 
-Not owned by this repository (kept as-is): `TARGET_HOME` / `TARGET_USER` /
-`REPO_DIR` (installer-framework variables), `PROJECTS_DIR` (stack-level
-projects root), `CLAUDE_CODE_STATUS_BAR_DIR` (cross-repo variable read by
-linux_agent_command_center), and generic system variables (`PATH`, `HOME`,
-`XDG_*`, …).
+Set `CAS_` variables in the shell that starts Claude Code, then start a new
+session. Set `TARGET_` variables in front of the install command.
+
+Installing or reconfiguring `claude_tui` rewrites the segment list from your
+saved field choices. Change fields in the menu, not in the file, if you want them
+to survive an update.
 
 ## Installer lifecycle
 
@@ -137,10 +136,12 @@ and its Python modules under `~/.claude`. Your own segment configuration
 place. Grok and Cline render natively from their own CLIs, so their uninstall is
 a reported no-op. Uninstalling a component that was never installed is safe.
 
-| Variable | Default | Purpose |
-| -------- | ------- | ------- |
-| `TARGET_USER` | `$SUDO_USER` or `$USER` | User whose agent homes are configured |
-| `TARGET_HOME` | target user's home | Override for clean-home tests |
+To delete the saved choices and Claude segment list as well, run this after
+uninstalling every component. It cannot be undone:
+
+```bash
+rm -f ~/.config/claude_code_status_bar/field-selections.json ~/.claude/claude-status-bar.conf
+```
 
 After editing the Claude renderer, sync the installed copy:
 

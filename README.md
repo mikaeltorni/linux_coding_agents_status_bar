@@ -25,7 +25,7 @@ It works inside the terminal. To see limits across sessions on the desktop, use 
 ## Requirements
 
 - **Operating system:** tested on Ubuntu 24.04.5 LTS (x86_64) with tmux and Kitty.
-- **Tools:** Bash, Python 3 and a Rust toolchain with `cargo`. `tmux` is needed only if you run agents in tmux windows.
+- **Tools:** Bash, Python 3 and a Rust toolchain with `cargo`. If `cargo` is missing, the installer downloads Rust into your home directory with `curl`. `tmux` is needed only if you run agents in tmux windows.
 - **Accounts:** the coding CLI for each status line you select, already set up. This project needs no keys of its own.
 
 Each selected display uses its matching coding-agent CLI. Mt_stack checks for the CLI and asks the [CLI setup installer](https://github.com/mikaeltorni/linux_codex_claude_code_setup) to install a missing one before applying the display. Qwen and OpenRouter use their corresponding provider launchers, and the NVIDIA display configures a Codex profile.
@@ -68,6 +68,8 @@ You can also install through [MT Stack](https://github.com/mikaeltorni/mt_stack)
 bash install.sh --select linux_coding_agents_status_bar --dry-run
 ```
 
+Run the installer as your normal user, without `sudo`. It changes only the files in the component table above and saves your field choices. For Claude Code it also copies the status line program into `~/.claude` and marks the projects already listed in `~/.claude.json` as trusted. Start a new agent session to see the result; you do not need to log out or restart.
+
 ### Verify, update or uninstall status lines
 
 ```bash
@@ -82,7 +84,7 @@ bash install.sh --reconfigure codex_tui,claude_tui
 bash install.sh --uninstall codex_tui,claude_tui
 ```
 
-Uninstalling removes only what this project added. Your saved Claude segment list and other CLI settings stay.
+After `git pull`, reconfigure every agent you use, because the installed copies do not update by themselves. Uninstalling removes only what this project added. Your saved Claude segment list and other CLI settings stay; the [command reference](docs/commands.md#uninstall-behavior) shows how to delete the rest.
 
 ## Choose status line fields
 
@@ -102,18 +104,18 @@ The [status line field guide](docs/status-line-fields.md) lists every field and 
 
 ## Configuration and environment variables
 
-Field choices are saved in `~/.config/claude_code_status_bar/field-selections.json` and applied when you install or reconfigure. Use the menu for normal changes. These optional variables override the defaults:
+Field choices are saved in `~/.config/claude_code_status_bar/field-selections.json` and applied when you install or reconfigure. Use the menu for normal changes. These optional variables override the defaults. Set the `CAS_` ones in the shell that starts Claude Code, for example `CAS_SEGMENTS=model,context claude`. Set the `TARGET_` ones when you run the installer:
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `CAS_SEGMENTS` | the config file | Comma-separated Claude segments to show, such as `model,context_window` |
+| `CAS_SEGMENTS` | the config file | Comma-separated Claude segments to show, such as `model,context`. See the [segment names](docs/status-line-fields.md#claude-code-segments) |
 | `CAS_CONFIG` | `claude-status-bar.conf` beside the installed binary | Claude segment config file |
 | `CAS_STATE_DIR` | `.state/` beside the installed binary | Where Claude session token counts are kept |
 | `CAS_DEBUG` | `1` | Set to `0`, `false` or `no` to turn off the Python tools' debug log |
 | `TARGET_USER` | `$SUDO_USER`, then `$USER` | User whose agent settings are changed |
 | `TARGET_HOME` | that user's home directory | Alternative home directory for the installation |
 
-Internal variables are in the [environment reference](docs/commands.md#environment-variables).
+The [environment reference](docs/commands.md#environment-variables) has more detail on each one.
 
 ## Troubleshooting a blank Claude Code status line
 
@@ -154,6 +156,10 @@ Check that the project folder is trusted, then run the renderer test in the trou
 
 ## Related projects and development
 
+All of these are optional; the status lines work without them.
+
+- [Linux Codex Claude Code Setup](https://github.com/mikaeltorni/linux_codex_claude_code_setup) installs the coding CLIs and their provider launchers.
+- [Linux Agent Command Center](https://github.com/mikaeltorni/linux_agent_command_center) adds the short launcher commands, such as `ca` and `cca`, and agent monitoring.
 - [Linux Taskbar Agentic Coding CLI Status Bar](https://github.com/mikaeltorni/linux_taskbar_agentic_coding_cli_status_bar) shows usage limits in the GNOME panel.
 - [MT Stack project guide](https://github.com/mikaeltorni/mt_stack#related-linux-setup-projects) lists the other Linux setup projects.
 
