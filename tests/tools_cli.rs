@@ -4,21 +4,37 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+/// Bin.
+/// Parameters: none.
+/// Returns: the program path.
 fn bin() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_status-bar-tools"))
+    println!("parameters=none");
+    let result = PathBuf::from(env!("CARGO_BIN_EXE_status-bar-tools"));
+    println!("{result:?}");
+    result
 }
 
+/// Run.
+/// Parameters: args - command arguments.
+/// Returns: exit code, stdout and stderr.
 fn run(args: &[&str]) -> (i32, String, String) {
+    println!("args={args:?}");
     let output = Command::new(bin()).args(args).output().expect("status-bar-tools");
-    (
+    let result = (
         output.status.code().unwrap_or(1),
         String::from_utf8_lossy(&output.stdout).to_string(),
         String::from_utf8_lossy(&output.stderr).to_string(),
-    )
+    );
+    println!("{result:?}");
+    result
 }
 
+/// Field init and claude preview match the python contract.
+/// Parameters: none.
+/// Returns: None.
 #[test]
 fn field_init_and_claude_preview_match_the_python_contract() {
+    println!("parameters=none");
     let home = std::env::temp_dir().join(format!("status-tools-{}", std::process::id()));
     let _ = fs::remove_dir_all(&home);
     fs::create_dir_all(&home).unwrap();
@@ -42,10 +58,15 @@ fn field_init_and_claude_preview_match_the_python_contract() {
         "gpt-5.5 · low · claude_code_status_bar · 69% ctx · +12/-3 · 63.2k used · in:58.1k · out:5.1k"
     );
     let _ = fs::remove_dir_all(home);
+    println!("None");
 }
 
+/// Tui write and settings wire round trip.
+/// Parameters: none.
+/// Returns: None.
 #[test]
 fn tui_write_and_settings_wire_round_trip() {
+    println!("parameters=none");
     let home = std::env::temp_dir().join(format!("status-tools-tui-{}", std::process::id()));
     let _ = fs::remove_dir_all(&home);
     fs::create_dir_all(&home).unwrap();
@@ -81,4 +102,5 @@ fn tui_write_and_settings_wire_round_trip() {
     assert!(text.contains("cost\n"));
     assert!(!text.lines().any(|line| line == "project"));
     let _ = fs::remove_dir_all(home);
+    println!("None");
 }

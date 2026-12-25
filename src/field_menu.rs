@@ -1,5 +1,6 @@
 //! Interactive field checklist with a live simulated preview.
 
+use crate::trace::{exit, trace};
 use crate::catalog::{field_catalog, field_label, find_agent};
 use crate::field_terminal::{self, Key, RawTerminal};
 use crate::preview::preview_agent;
@@ -11,6 +12,7 @@ use std::io::{self, IsTerminal, Write};
 /// Parameters: agent - normalized agent; row - focused row; fields - current selections.
 /// Returns: None on success or a terminal output error.
 fn render_field_menu(agent: &str, row: usize, fields: &[String]) -> Result<(), String> {
+    trace!("agent={agent:?} row={row:?} fields={fields:?}");
     let title = match agent {
         "codex" => "Codex status bar fields",
         "qwen" => "Qwen (local Codex) status bar fields",
@@ -36,13 +38,14 @@ fn render_field_menu(agent: &str, row: usize, fields: &[String]) -> Result<(), S
     screen.push_str(&format!("\n  Preview: {preview}\n\n  [↑/↓] move  [space] toggle  [enter] save  [q] cancel\n"));
     // Raw mode disables output newline conversion; emit explicit terminal CRLF.
     io::stdout().write_all(screen.replace('\n', "\r\n").as_bytes()).map_err(|err| err.to_string())?;
-    io::stdout().flush().map_err(|err| err.to_string())
+    exit(io::stdout().flush().map_err(|err| err.to_string()))
 }
 
 /// Run the interactive checklist or retain silent non-TTY materialization.
 /// Parameters: agent - normalized agent; home - optional target home.
 /// Returns: zero after save, one on cancellation, or an operation error.
 pub(crate) fn configure_fields(agent: &str, home: Option<&str>) -> Result<i32, String> {
+    trace!("agent={agent:?} home={home:?}");
     let agent = find_agent(agent).ok_or_else(|| format!("unknown agent: {agent}"))?.to_string();
     let path = selection_path(home);
     let mut doc = load_document(&path);
@@ -50,7 +53,7 @@ pub(crate) fn configure_fields(agent: &str, home: Option<&str>) -> Result<i32, S
     if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
         doc.insert(agent, json!(fields));
         save_document(&doc, &path)?;
-        return Ok(0);
+        return exit(Ok(0));
     }
     let _terminal = RawTerminal::enter()?;
     let catalog = field_catalog(&agent);
@@ -73,9 +76,9 @@ pub(crate) fn configure_fields(agent: &str, home: Option<&str>) -> Result<i32, S
             Key::Save => {
                 doc.insert(agent, json!(fields));
                 save_document(&doc, &path)?;
-                return Ok(0);
+                return exit(Ok(0));
             }
-            Key::Cancel => return Ok(1),
+            Key::Cancel => return exit(Ok(1)),
             Key::Ignore => {},
         }
     }

@@ -8,7 +8,9 @@ Reference for `status-bar-tools`, environment variables and `install.sh`.
 
 The installed `status-bar-tools` binary (Rust) drives field selections,
 previews, TUI config writes, and Claude settings wiring. Unknown commands
-exit 2 with a usage line on stderr.
+exit 2 with a usage line on stderr. Commands also print diagnostic lines on stderr,
+so read results from stdout only. `field configure` and the status line itself
+print no diagnostics.
 
 | Command | Effect |
 | --- | --- |

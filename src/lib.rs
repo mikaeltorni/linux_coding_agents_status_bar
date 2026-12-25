@@ -11,4 +11,5 @@ mod preview;
 pub mod render;
 mod selections;
 pub mod tools;
+pub mod trace;
 mod tui_config;
