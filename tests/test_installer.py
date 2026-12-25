@@ -79,9 +79,12 @@ def test_framework_resolves_without_home_projects_path(tmp_path):
 
 
 def test_default_install_installs_claude_core_and_default_segments(tmp_path):
+    claude = tmp_path / ".claude"
+    claude.mkdir()
+    # Earlier releases copied Python helpers that nothing runs any more.
+    (claude / "status_bar_render.py").write_text("old\n", encoding="utf-8")
     result = run_install(tmp_path, "--default")
     assert result.returncode == 0, result.stderr
-    claude = tmp_path / ".claude"
     assert (claude / "claude-status-bar").exists()
     for module in (
         "status_bar_render.py",
@@ -90,7 +93,7 @@ def test_default_install_installs_claude_core_and_default_segments(tmp_path):
         "status_bar_config.py",
         "status_bar_install.py",
     ):
-        assert (claude / module).exists(), module
+        assert not (claude / module).exists(), module
     settings = json.loads((claude / "settings.json").read_text())
     assert settings["statusLine"]["type"] == "command"
     assert "claude-status-bar" in settings["statusLine"]["command"]
