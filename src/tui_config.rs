@@ -50,6 +50,38 @@ fn code(line: &str) -> &str {
     line.split('#').next().unwrap_or("").trim()
 }
 
+/// Count the lines used by one assignment, including a multi-line array.
+/// Parameters: lines - file lines from the assignment onward.
+/// Returns: the line count; an unclosed array counts as one line.
+fn assignment_lines(lines: &[String]) -> usize {
+    let mut depth = 0_i32;
+    for (index, line) in lines.iter().enumerate() {
+        let mut quote = None;
+        let mut escaped = false;
+        for ch in line.chars() {
+            match quote {
+                Some(open) => {
+                    if ch == open && !escaped {
+                        quote = None;
+                    }
+                    escaped = ch == '\\' && open == '"' && !escaped;
+                }
+                None => match ch {
+                    '"' | '\'' => quote = Some(ch),
+                    '#' => break,
+                    '[' => depth += 1,
+                    ']' => depth -= 1,
+                    _ => {}
+                },
+            }
+        }
+        if depth <= 0 {
+            return index + 1;
+        }
+    }
+    1
+}
+
 /// Find the `[tui]` table and its `status_line` assignment.
 /// Parameters: lines - complete file lines.
 /// Returns: the table position, or None when the file has no such table.
@@ -57,7 +89,7 @@ fn locate(lines: &[String]) -> Option<TuiTable> {
     let header = lines.iter().position(|line| code(line) == "[tui]")?;
     let mut table = TuiTable { header, end: header + 1, status: None };
     while table.end < lines.len() && !lines[table.end].trim_start().starts_with('[') {
-        let next = table.end + 1;
+        let next = table.end + assignment_lines(&lines[table.end..]);
         let key = code(&lines[table.end]).split('=').next().unwrap_or("").trim();
         if key == "status_line" && table.status.is_none() {
             table.status = Some(table.end..next);
