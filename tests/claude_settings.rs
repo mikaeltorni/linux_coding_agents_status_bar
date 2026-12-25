@@ -53,9 +53,10 @@ fn decimal_values_survive_a_rewrite() {
     let home = scratch("decimal");
     let file = home.join(".claude.json");
     let project = home.to_str().unwrap();
-    fs::write(&file, format!("{{\"lastCost\":51.24817837390571,\"projects\":{{\"{project}\":{{}}}}}}")).unwrap();
+    let costs = "70.81442692123035,30.94981026921474,118.81747278320431,46.49168124072308,19.954528703876974,120.47730434552246,275.3865129263157,240.13570544874256,229.54878075163154,66.5784527070953,161.00400245244407,83.00479303243506";
+    fs::write(&file, format!("{{\"costs\":[{costs}],\"projects\":{{\"{project}\":{{}}}}}}")).unwrap();
     assert_eq!(run(&["settings", "--ensure-known-trust", file.to_str().unwrap()]).0, 0);
-    assert!(fs::read_to_string(&file).unwrap().contains("51.24817837390571"));
+    assert!(fs::read_to_string(&file).unwrap().contains(costs));
     fs::remove_dir_all(home).unwrap();
     println!("None");
 }
