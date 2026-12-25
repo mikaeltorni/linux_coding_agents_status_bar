@@ -1,19 +1,24 @@
 //! Fixture-based status-line previews for each agent.
 
-use crate::tools::{component_agent, fields_for, selection_file, AGENTS};
+use crate::catalog::find_agent;
+use crate::selections::{fields_for, selection_path};
 use crate::render::{build_status_line, Selection};
 use serde_json::json;
 use std::collections::HashMap;
 
+/// Render one agent's saved selection against its fixture.
+/// Parameters: id - agent or component ID; home - optional target home.
+/// Returns: the preview line, or empty text for an unknown agent.
 pub(crate) fn preview_component(id: &str, home: Option<&str>) -> String {
-    let agent = component_agent(id);
-    if !AGENTS.contains(&agent) {
+    let Some(agent) = find_agent(id) else {
         return String::new();
-    }
-    let path = home.map(selection_file);
-    preview_agent(agent, &fields_for(agent, path.as_deref()))
+    };
+    preview_agent(agent, &fields_for(agent, &selection_path(home)))
 }
 
+/// Render every non-empty agent preview in menu order.
+/// Parameters: home - optional target home.
+/// Returns: one labelled line per agent.
 pub(crate) fn preview_aggregate(home: Option<&str>) -> String {
     let labels = [
         ("codex", "Codex"),
