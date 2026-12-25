@@ -32,7 +32,7 @@ bash ~/projects/linux_coding_agents_status_bar/install.sh --select codex_tui,qwe
 
 `ca` and the default `~/.codex` home intentionally share the **same** Codex `status_line` selection; `~/.codex-api` receives only the `[tui]` upsert (other keys are owned by ACC/plugin setup).
 
-Codex and Qwen share one Codex-style token catalog and TOML writer (`agent_tui_catalog.py`). Claude Code keeps its custom `claude-status-bar` renderer.
+Codex and Qwen share one Codex-style token catalog and TOML writer (`src/catalog.rs` and `src/tui_config.rs`). Claude Code keeps its custom `claude-status-bar` renderer.
 
 ## Codex / Qwen field tokens
 

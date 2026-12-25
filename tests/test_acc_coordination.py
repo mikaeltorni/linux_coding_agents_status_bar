@@ -3,23 +3,35 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
-import tempfile
 from pathlib import Path
 
-from agent_tui_catalog import read_status_line_tokens
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ACC_ROOT = REPO_ROOT.parent / "agent_command_center"
+ACC_ROOT = Path(os.environ.get("ACC_ROOT", REPO_ROOT.parent / "linux_agent_command_center"))
 QWEN_LIB = ACC_ROOT / "lib" / "qwen_codex.sh"
 COORD_LIB = ACC_ROOT / "lib" / "status_bar_coordination.sh"
+
+
+def read_status_line_tokens(config: Path) -> list[str]:
+    """Read a config's status-line fields through the public command.
+
+    Parameters: config - Codex-style TOML file.
+    Returns: the enabled field names.
+    """
+    print(f"config={config}")
+    tools = REPO_ROOT / "target/release/status-bar-tools"
+    result = subprocess.run([tools, "tui", "read", config], capture_output=True, text=True, check=True)
+    fields = json.loads(result.stdout)
+    print(fields)
+    return fields
 
 
 def test_write_qwen_config_toml_uses_status_bar_selections(tmp_path):
     if not QWEN_LIB.exists():
         import pytest
 
-        pytest.skip("agent_command_center sibling checkout not available")
+        pytest.skip("linux_agent_command_center sibling checkout not available")
     selection_dir = tmp_path / ".config" / "claude_code_status_bar"
     selection_dir.mkdir(parents=True)
     (selection_dir / "field-selections.json").write_text(
@@ -64,10 +76,30 @@ def test_acc_postflight_reapplies_status_bar_install():
     if not (ACC_ROOT / "installer" / "components.sh").exists():
         import pytest
 
-        pytest.skip("agent_command_center sibling checkout not available")
+        pytest.skip("linux_agent_command_center sibling checkout not available")
     components = (ACC_ROOT / "installer" / "components.sh").read_text(encoding="utf-8")
     coord = (ACC_ROOT / "lib" / "status_bar_coordination.sh").read_text(encoding="utf-8")
     assert "acc_reapply_status_bar_tui_configs" in coord
     assert "acc_reapply_status_bar_tui_configs" in components
     assert "codex_tui,qwen_tui" in coord
+    print(None)
+
+def test_field_query_launcher_matches_rust_command(tmp_path):
+    """Check the Python launcher that Agent Command Center still calls.
+
+    Parameters: tmp_path - isolated target home.
+    Returns: None.
+    """
+    print(f"tmp_path={tmp_path}")
+    launcher = REPO_ROOT / "agent_field_selection.py"
+    result = subprocess.run(
+        ["python3", launcher, "toml-array", "qwen", tmp_path], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith('["model-with-reasoning","current-dir"')
+    unbuilt = tmp_path / launcher.name
+    unbuilt.write_text(launcher.read_text(encoding="utf-8"), encoding="utf-8")
+    missing = subprocess.run(["python3", unbuilt, "toml-array", "qwen"], capture_output=True, text=True, check=False)
+    assert (missing.returncode, missing.stdout) == (1, "")
+    assert "not built" in missing.stderr
     print(None)

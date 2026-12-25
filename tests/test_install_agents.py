@@ -7,10 +7,22 @@ import os
 import subprocess
 from pathlib import Path
 
-from agent_tui_catalog import read_status_line_tokens
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 INSTALL_SH = REPO_ROOT / "install.sh"
+
+
+def read_status_line_tokens(config: Path) -> list[str]:
+    """Read a config's status-line fields through the public command.
+
+    Parameters: config - Codex-style TOML file.
+    Returns: the enabled field names.
+    """
+    print(f"config={config}")
+    tools = REPO_ROOT / "target/release/status-bar-tools"
+    result = subprocess.run([tools, "tui", "read", config], capture_output=True, text=True, check=True)
+    fields = json.loads(result.stdout)
+    print(fields)
+    return fields
 
 
 def run_install(target_home: Path, *args: str) -> subprocess.CompletedProcess[str]:

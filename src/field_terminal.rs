@@ -1,11 +1,13 @@
 //! Private terminal lifecycle and keyboard protocol for the field checklist.
 
+use crate::trace::{exit, exit_private, trace};
 use std::io;
 use std::mem::MaybeUninit;
 use std::sync::atomic::{AtomicI32, Ordering};
 
 static INTERRUPTED: AtomicI32 = AtomicI32::new(0);
 
+#[derive(Debug)]
 pub enum Key {
     Up,
     Down,
@@ -22,7 +24,7 @@ pub struct RawTerminal {
 
 /// Record interruption without performing I/O from a signal handler.
 /// Parameters: signal - delivered process signal number.
-/// Returns: None.
+/// Returns: None. It prints nothing: stderr writes are not safe inside a signal handler.
 extern "C" fn interrupt(signal: libc::c_int) {
     INTERRUPTED.store(signal, Ordering::Relaxed);
 }
@@ -32,10 +34,11 @@ impl RawTerminal {
     /// Parameters: none; stdin is the already-verified interactive terminal.
     /// Returns: a restoring guard or a setup error without retaining raw mode.
     pub fn enter() -> Result<Self, String> {
+        trace!("parameters=none");
         let mut original = MaybeUninit::<libc::termios>::uninit();
         // tcgetattr initializes the structure only on success.
         if unsafe { libc::tcgetattr(libc::STDIN_FILENO, original.as_mut_ptr()) } != 0 {
-            return Err(io::Error::last_os_error().to_string());
+            return exit_private("terminal", Err(io::Error::last_os_error().to_string()));
         }
         let original = unsafe { original.assume_init() };
         let mut guard = Self {
@@ -50,7 +53,7 @@ impl RawTerminal {
             unsafe { libc::sigemptyset(&mut handler.sa_mask) };
             let mut previous = MaybeUninit::<libc::sigaction>::uninit();
             if unsafe { libc::sigaction(signal, &handler, previous.as_mut_ptr()) } != 0 {
-                return Err(io::Error::last_os_error().to_string());
+                return exit_private("terminal", Err(io::Error::last_os_error().to_string()));
             }
             guard
                 .handlers
@@ -59,9 +62,9 @@ impl RawTerminal {
         let mut raw = original;
         unsafe { libc::cfmakeraw(&mut raw) };
         if unsafe { libc::tcsetattr(libc::STDIN_FILENO, libc::TCSANOW, &raw) } != 0 {
-            return Err(io::Error::last_os_error().to_string());
+            return exit_private("terminal", Err(io::Error::last_os_error().to_string()));
         }
-        Ok(guard)
+        exit_private("terminal", Ok(guard))
     }
 }
 
@@ -70,10 +73,12 @@ impl Drop for RawTerminal {
     /// Parameters: self - guard retaining the original terminal/process state.
     /// Returns: None.
     fn drop(&mut self) {
+        trace!("self=<redacted terminal>");
         unsafe { libc::tcsetattr(libc::STDIN_FILENO, libc::TCSANOW, &self.original) };
         for (signal, previous) in self.handlers.drain(..) {
             unsafe { libc::sigaction(signal, &previous, std::ptr::null_mut()) };
         }
+        trace!("None");
     }
 }
 
@@ -81,6 +86,7 @@ impl Drop for RawTerminal {
 /// Parameters: timeout_ms - optional escape-sequence timeout; absent waits for a key.
 /// Returns: a byte, None on timeout/cancellation/EOF, or a terminal read error.
 fn read_byte(timeout_ms: Option<i32>) -> Result<Option<u8>, String> {
+    trace!("timeout_ms={timeout_ms:?}");
     let mut descriptor = libc::pollfd {
         fd: libc::STDIN_FILENO,
         events: libc::POLLIN,
@@ -88,7 +94,7 @@ fn read_byte(timeout_ms: Option<i32>) -> Result<Option<u8>, String> {
     };
     loop {
         if INTERRUPTED.load(Ordering::Relaxed) != 0 {
-            return Ok(None);
+            return exit(Ok(None));
         }
         let ready = unsafe { libc::poll(&mut descriptor, 1, timeout_ms.unwrap_or(100)) };
         if ready < 0 {
@@ -96,11 +102,11 @@ fn read_byte(timeout_ms: Option<i32>) -> Result<Option<u8>, String> {
             if error.kind() == io::ErrorKind::Interrupted {
                 continue;
             }
-            return Err(error.to_string());
+            return exit(Err(error.to_string()));
         }
         if ready == 0 {
             if timeout_ms.is_some() {
-                return Ok(None);
+                return exit(Ok(None));
             }
             continue;
         }
@@ -109,14 +115,14 @@ fn read_byte(timeout_ms: Option<i32>) -> Result<Option<u8>, String> {
         // prefetch escape-sequence bytes and leave poll waiting on an empty fd.
         let count = unsafe { libc::read(libc::STDIN_FILENO, byte.as_mut_ptr().cast(), 1) };
         if count == 0 {
-            return Ok(None);
+            return exit(Ok(None));
         }
         if count > 0 {
-            return Ok(Some(byte[0]));
+            return exit(Ok(Some(byte[0])));
         }
         let error = io::Error::last_os_error();
         if error.kind() != io::ErrorKind::Interrupted {
-            return Err(error.to_string());
+            return exit(Err(error.to_string()));
         }
     }
 }
@@ -125,7 +131,8 @@ fn read_byte(timeout_ms: Option<i32>) -> Result<Option<u8>, String> {
 /// Parameters: none; raw bytes arrive on the guarded stdin terminal.
 /// Returns: a navigation/toggle/save/cancel key or a terminal read error.
 pub fn read_key() -> Result<Key, String> {
-    match read_byte(None)? {
+    trace!("parameters=none");
+    let result = match read_byte(None)? {
         Some(b'\x1b') => {
             let middle = read_byte(Some(60))?;
             let end = if middle.is_some() {
@@ -144,5 +151,6 @@ pub fn read_key() -> Result<Key, String> {
         Some(b' ') => Ok(Key::Toggle),
         Some(b'q' | b'\x03') | None => Ok(Key::Cancel),
         _ => Ok(Key::Ignore),
-    }
+    };
+    exit(result)
 }
