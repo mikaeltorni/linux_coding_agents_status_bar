@@ -4,6 +4,7 @@ use crate::files::write_text;
 use crate::render::SEGMENT_IDS;
 use serde_json::{json, Map, Value};
 use std::fs;
+use std::io::ErrorKind;
 use std::path::Path;
 
 /// Build the comment block at the top of the segment list.
@@ -113,7 +114,15 @@ fn child_object<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Ma
 /// Parameters: path - settings file; a missing or blank file is empty.
 /// Returns: the object, or an error so callers never overwrite user data.
 fn read_object(path: &Path) -> Result<Map<String, Value>, String> {
-    Ok(fs::read_to_string(path).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default())
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(err) if err.kind() == ErrorKind::NotFound => String::new(),
+        Err(err) => return Err(format!("cannot read {}: {err}", path.display())),
+    };
+    if text.trim().is_empty() {
+        return Ok(Map::new());
+    }
+    serde_json::from_str(&text).map_err(|err| format!("{} is not a JSON object, so it was not changed: {err}", path.display()))
 }
 
 /// Write indented JSON and keep the file's permissions.
