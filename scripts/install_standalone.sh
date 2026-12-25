@@ -35,7 +35,7 @@ log() { printf '[%s] %s\n' "$1" "$2" >&2; }
 
 # CAS_ENV_VARS - repo-owned environment variables that get an already-exists
 # notice on mutating installer runs.
-CAS_ENV_VARS="CAS_DEBUG CAS_SEGMENTS CAS_CONFIG CAS_STATE_DIR CAS_REPO_DIR CAS_MENU_HOOKS_REGISTERED"
+CAS_ENV_VARS="CAS_SEGMENTS CAS_CONFIG CAS_STATE_DIR CAS_REPO_DIR CAS_MENU_HOOKS_REGISTERED"
 
 # cas_env_notice VAR - Print a notice when a repo-owned environment variable is
 # already present in the current (exported) environment, a shell rc file, or

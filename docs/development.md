@@ -14,24 +14,27 @@ See the [public MT Stack project guide](https://github.com/mikaeltorni/mt_stack#
 
 ```text
 claude-status-bar              Rust JSON stdin → stdout command (Cargo.toml, src/)
-status-bar-tools               Rust field, preview, tui, segment, and settings commands
-status_bar_render.py           Python preview helper; the installed bar is the Rust binary
-status_bar_format.py           Python formatting helper kept for the preview path
-status_bar_config.py           Claude segment selection
-status_bar_preview.py          Simulated previews for every agent TUI
-agent_tui_catalog.py           Shared Codex/Qwen token catalog + TOML writer
-agent_field_selection.py       Per-agent field-selection persistence
-agent_field_configurator.py    Nested checklist TUI with live preview
-agent_tui_install.py           Codex/Qwen TOML install helper
-status_bar_segment_install.py  Claude segment config writer
+src/bin/status-bar-tools.rs    Entry point for the installer and menu commands
+src/tools.rs                   status-bar-tools argument parsing and dispatch
+src/render.rs, src/format.rs   Claude Code segments and value formatting
+src/catalog.rs                 Fields, labels and defaults for every agent
+src/selections.rs              Saved field selections
+src/field_menu.rs              Field checklist with live preview
+src/preview.rs                 Simulated previews for every agent
+src/tui_config.rs              Codex-style [tui] status_line edits
+src/claude_settings.rs         Claude settings, trust and segment files
+src/component.rs               Install and removal steps for each agent
+agent_field_selection.py       Launcher kept for Agent Command Center
 installer/components.sh        Agent TUI component manifest
-lib/status_bar_install_lib.sh  Install/configure/detect functions
+lib/status_bar_install_lib.sh  Functions the installer framework calls
+lib/status_bar_menu_hooks.sh   Preview rows in the shared Bash menus
 ```
 
 Run tests:
 
 ```bash
 cargo test --quiet
+cargo build --locked --release
 python3 -m pytest -q
 ```
 

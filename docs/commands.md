@@ -12,6 +12,8 @@ exit 2 with a usage line on stderr.
 
 | Command | Effect |
 | --- | --- |
+| `status-bar-tools component install AGENT HOME` | Install one agent's status line in that home. |
+| `status-bar-tools component uninstall AGENT HOME` | Remove what that install added. |
 | `status-bar-tools field path [HOME]` | Print the field-selection file path (`~/.config/claude_code_status_bar/field-selections.json`). |
 | `status-bar-tools field init [HOME]` | Create the default selection file. |
 | `status-bar-tools field migrate [PATH]` | Migrate an older selection file in place. |
@@ -30,7 +32,7 @@ exit 2 with a usage line on stderr.
 | `status-bar-tools settings --ensure-known-trust CLAUDE_JSON` | Ensure the trust-dialog-accepted marker. |
 
 For Claude Code the renderer is installed as `~/.claude/claude-status-bar`
-(mode 0755, Rust binary with its Python modules beside it) and
+(mode 0755, Rust binary) and
 `~/.claude/settings.json` gets a `statusLine` entry pointing at it; the
 selected segments live in `~/.claude/claude-status-bar.conf`. Codex-style
 agents get `[tui] status_line = [...]` in their `config.toml`
@@ -49,7 +51,6 @@ when a `CAS_` variable is already set in your shell, a shell startup file,
 | `CAS_SEGMENTS` | the config file | Comma-separated Claude segments to show. Names that are not [segment names](status-line-fields.md#claude-code-segments) are ignored |
 | `CAS_CONFIG` | `claude-status-bar.conf` beside the installed program, normally in `~/.claude/` | Claude segment list: one name per line, `#` starts a comment |
 | `CAS_STATE_DIR` | `.state/` beside the installed program | Where Claude session token counts are kept |
-| `CAS_DEBUG` | `1` | Set to `0`, `false` or `no` to turn off the log that the Python tools write to `.log/status-bar.log` beside themselves |
 | `TARGET_USER` | `$SUDO_USER`, then `$USER` | User whose agent settings the installer changes |
 | `TARGET_HOME` | that user's home directory | Alternative home directory for the installation |
 
@@ -130,8 +131,7 @@ bash install.sh --uninstall codex_tui,claude_tui
 Each uninstall removes **only** what this repo added: the `[tui] status_line`
 assignment in the Codex-style `config.toml` (all other keys, comments and
 tables are preserved byte-for-byte, and a `[tui]` table left empty is dropped),
-or Claude Code's `statusLine` key plus the installed `claude-status-bar` script
-and its Python modules under `~/.claude`. Your own segment configuration
+or Claude Code's `statusLine` key plus the installed `claude-status-bar` script under `~/.claude`. Your own segment configuration
 (`~/.claude/claude-status-bar.conf`) and every unrelated setting are left in
 place. Grok and Cline render natively from their own CLIs, so their uninstall is
 a reported no-op. Uninstalling a component that was never installed is safe.

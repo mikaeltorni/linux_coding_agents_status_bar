@@ -111,7 +111,6 @@ Field choices are saved in `~/.config/claude_code_status_bar/field-selections.js
 | `CAS_SEGMENTS` | the config file | Comma-separated Claude segments to show, such as `model,context`. See the [segment names](docs/status-line-fields.md#claude-code-segments) |
 | `CAS_CONFIG` | `claude-status-bar.conf` beside the installed binary | Claude segment config file |
 | `CAS_STATE_DIR` | `.state/` beside the installed binary | Where Claude session token counts are kept |
-| `CAS_DEBUG` | `1` | Set to `0`, `false` or `no` to turn off the Python tools' debug log |
 | `TARGET_USER` | `$SUDO_USER`, then `$USER` | User whose agent settings are changed |
 | `TARGET_HOME` | that user's home directory | Alternative home directory for the installation |
 
@@ -122,7 +121,7 @@ The [environment reference](docs/commands.md#environment-variables) has more det
 Claude Code does not run the status line until you trust the project folder, so you may see only `bypass permissions on`. The installer trusts the projects already listed in `~/.claude.json`. For a new repository, run:
 
 ```bash
-python3 ~/.claude/status_bar_install.py --ensure-trust ~/.claude.json /path/to/repo
+target/release/status-bar-tools settings --ensure-trust ~/.claude.json /path/to/repo
 ```
 
 Then continue or restart the session. Trusting a parent folder does not cover a separate Git repository inside it. To test the installed renderer itself:

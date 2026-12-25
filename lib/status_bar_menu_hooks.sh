@@ -4,18 +4,18 @@
 # Registers wrappers around cm_render_submenu and cm_render_aggregate so the
 # linux_coding_agents_status_bar repository shows a simulated status-bar preview above
 # the help/footer line (help remains the absolute bottom line, matching
-# agent_field_configurator.py). Safe to call from the standalone installer or
+# the nested field checklist). Safe to call from the standalone installer or
 # the master aggregate menu.
 
 CAS_MENU_HOOKS_REGISTERED="${CAS_MENU_HOOKS_REGISTERED:-0}"
 
 # Resolve the status-bar repository root for preview helpers.
 status_bar_repo_dir() {
-  if [[ -n "${CAS_REPO_DIR:-}" && -f "${CAS_REPO_DIR}/status_bar_preview.py" ]]; then
+  if [[ -n "${CAS_REPO_DIR:-}" && -f "${CAS_REPO_DIR}/lib/status_bar_menu_hooks.sh" ]]; then
     printf '%s' "$CAS_REPO_DIR"
     return 0
   fi
-  if [[ -n "${REPO_DIR:-}" && -f "${REPO_DIR}/status_bar_preview.py" ]]; then
+  if [[ -n "${REPO_DIR:-}" && -f "${REPO_DIR}/lib/status_bar_menu_hooks.sh" ]]; then
     printf '%s' "$REPO_DIR"
     return 0
   fi
@@ -25,7 +25,7 @@ status_bar_repo_dir() {
       "$HOME/projects/linux_coding_agents_status_bar" \
       "${PROJECTS_DIR:-}/claude_code_status_bar" \
       "$HOME/projects/claude_code_status_bar"; do
-    [[ -n "$candidate" && -f "$candidate/status_bar_preview.py" ]] || continue
+    [[ -n "$candidate" && -f "$candidate/lib/status_bar_menu_hooks.sh" ]] || continue
     printf '%s' "$candidate"
     return 0
   done
