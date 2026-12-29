@@ -2,6 +2,8 @@
 
 This repository is part of [Mt_stack](https://github.com/mikaeltorni/mt_stack), a collection of independent Linux setup projects.
 
+The `codex_tui` and `nvidia_tui` displays need `codex_cli`. The Claude, Cline, Grok, Qwen and OpenRouter displays need their matching commands from [Linux CLI Setup](https://github.com/mikaeltorni/linux_codex_claude_code_setup). MT Stack reuses detected prerequisites and installs and verifies missing ones before applying your selection.
+
 Linux Coding Agents Status Bar configures terminal status lines for Claude Code and Codex launchers on Ubuntu and previews the native terminal displays of Grok and Cline.
 
 A status line is the row of details at the bottom of a coding CLI: model, folder, remaining limits and similar. This project lets you choose those fields once in a menu with a live preview. It is for Ubuntu users who run one or more coding agents in a terminal.
@@ -27,8 +29,6 @@ It works inside the terminal. To see limits across sessions on the desktop, use 
 - **Operating system:** tested on Ubuntu 24.04.5 LTS (x86_64) with tmux and Kitty.
 - **Tools:** Bash, Python 3 and a Rust toolchain with `cargo`. If `cargo` is missing, the installer downloads Rust into your home directory with `curl`. `tmux` is needed only if you run agents in tmux windows.
 - **Accounts:** the coding CLI for each status line you select, already set up. This project needs no keys of its own.
-
-Each selected display uses its matching coding-agent CLI. Mt_stack checks for the CLI and asks the [CLI setup installer](https://github.com/mikaeltorni/linux_codex_claude_code_setup) to install a missing one before applying the display. Qwen and OpenRouter use their corresponding provider launchers, and the NVIDIA display configures a Codex profile.
 
 ## Inspect the installer components
 
