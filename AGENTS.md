@@ -42,3 +42,17 @@ installer/components.sh        ISC_COMPONENTS manifest
 ## Preview behavior
 
 `src/preview.rs` builds fixture-based preview strings. `lib/status_bar_menu_hooks.sh` registers preview hooks on `cm_render_submenu` and `cm_render_aggregate` (via `status_bar_wrap_component_menu_preview()` in standalone install, and the master sources the same registrar). Preview rows render immediately above the help/footer line so help stays the absolute bottom line (matching the field checklist); the aggregate main-menu preview lists one agent per line. Nested configurators render the same preview while fields are toggled.
+
+## Installer performance
+
+- On targeted updates, use the owner's detection checks to confirm the
+  installed Claude renderer and `status-bar-tools`
+  are current before reuse. Run setup and recheck missing, stale or uncertain
+  prerequisites. Honor explicit updates and reinstalls. Skip unrelated installers.
+- Build compatible Rust targets together with one `cargo build --locked`
+  per workspace and profile. Let Cargo schedule jobs and reuse its cache.
+  Show progress and lock waits on stderr. Keep machine-readable stdout clean.
+  Measure link-time optimization costs before changing release settings.
+- Check clean, repeated and overlapping installs in isolation. Inspect shared
+  build directories and final artifacts. Verify that failed detection or builds
+  cannot report stale outputs as successful updates.
